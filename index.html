@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TodoClima - Pronóstico del Tiempo Moderno</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-background" id="appBg"></div>
+    
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-container">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.5 19A3.5 3.5 0 0 0 21 15.5c0-2.79-2.54-4.5-5-4.5-.42-1.89-1.74-3.5-3.5-4.5A7 7 0 1 0 2 12.5h2"></path>
+                    <path d="M12 2v2M4.22 4.22l1.42 1.42M1 12h2M21 12h2M18.36 5.64l1.42-1.42M23 22H1v-3h22v3z"></path>
+                </svg>
+                <h1 class="logo-text">Todo<span>Clima</span></h1>
+            </div>
+            
+            <div class="search-container">
+                <div class="search-box">
+                    <button class="geo-btn" id="geoBtn" title="Usar ubicación actual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <line x1="12" y1="1" x2="12" y2="4"></line>
+                            <line x1="12" y1="20" x2="12" y2="23"></line>
+                            <line x1="1" y1="12" x2="4" y2="12"></line>
+                            <line x1="20" y1="12" x2="23" y2="12"></line>
+                        </svg>
+                    </button>
+                    <input type="text" id="searchInput" placeholder="Buscar ciudad... (ej. Barcelona)" autocomplete="off">
+                    <button class="search-btn" id="searchBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="suggestions-list" id="suggestionsList"></div>
+            </div>
+        </header>
+
+        <!-- MAIN DASHBOARD -->
+        <main class="dashboard" id="dashboard">
+            <!-- Loader -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="spinner"></div>
+                <p>Cargando pronóstico...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-card hidden" id="errorCard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <h3 id="errorTitle">Ocurrió un error</h3>
+                <p id="errorMsg">No pudimos encontrar los datos del clima. Intenta de nuevo.</p>
+            </div>
+
+            <!-- Content Area (Initially populated dynamically or visible) -->
+            <div class="dashboard-content" id="dashboardContent">
+                <!-- GRID INICIAL: Clima actual + Tarjetas Detalle -->
+                <div class="top-row">
+                    <!-- Clima Actual Card -->
+                    <section class="current-weather-card glass-panel" id="currentWeather">
+                        <div class="weather-main-info">
+                            <div class="city-info">
+                                <h2 class="city-name" id="cityName">--</h2>
+                                <p class="current-date" id="currentDate">--</p>
+                            </div>
+                            <div class="temp-condition">
+                                <div class="temp-display">
+                                    <span class="temp-num" id="tempNum">--</span><span class="temp-unit">°C</span>
+                                </div>
+                                <div class="condition-info">
+                                    <img src="" alt="Estado" class="weather-icon" id="weatherIcon">
+                                    <span class="condition-text" id="conditionText">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Details Grid -->
+                    <section class="weather-details-grid">
+                        <!-- Humedad -->
+                        <div class="detail-card glass-panel">
+                            <div class="detail-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                </svg>
+                                <span>Humedad</span>
+                            </div>
+                            <div class="detail-value" id="humidityVal">--%</div>
+                            <div class="detail-desc">El aire contiene vapor de agua.</div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="humidityProgress" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Viento -->
+                        <div class="detail-card glass-panel">
+                            <div class="detail-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+                                </svg>
+                                <span>Viento</span>
+                            </div>
+                            <div class="detail-value" id="windVal">-- km/h</div>
+                            <div class="detail-desc" id="windDir">Dirección: --</div>
+                        </div>
+
+                        <!-- Sensación Térmica -->
+                        <div class="detail-card glass-panel">
+                            <div class="detail-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                                </svg>
+                                <span>Sensación</span>
+                            </div>
+                            <div class="detail-value" id="feelsLikeVal">--°C</div>
+                            <div class="detail-desc">Temperatura que percibe el cuerpo.</div>
+                        </div>
+
+                        <!-- Índice UV -->
+                        <div class="detail-card glass-panel">
+                            <div class="detail-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="5"></circle>
+                                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                                </svg>
+                                <span>Índice UV</span>
+                            </div>
+                            <div class="detail-value" id="uvVal">--</div>
+                            <div class="detail-desc" id="uvDesc">Nivel de radiación.</div>
+                        </div>
+
+                        <!-- Nubosidad -->
+                        <div class="detail-card glass-panel">
+                            <div class="detail-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                                </svg>
+                                <span>Nubosidad</span>
+                            </div>
+                            <div class="detail-value" id="cloudVal">--%</div>
+                            <div class="detail-desc">Cielo cubierto por nubes.</div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="cloudProgress" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Precipitación -->
+                        <div class="detail-card glass-panel">
+                            <div class="detail-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path>
+                                </svg>
+                                <span>Lluvia</span>
+                            </div>
+                            <div class="detail-value" id="precipVal">-- mm</div>
+                            <div class="detail-desc">Lluvia acumulada hoy.</div>
+                        </div>
+
+                        <!-- Ráfagas de Viento -->
+                        <div class="detail-card glass-panel">
+                            <div class="detail-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9.59 4.59A2 2 0 1 1 11 8H2M12 12H2M14 16H2"></path>
+                                </svg>
+                                <span>Ráfagas</span>
+                            </div>
+                            <div class="detail-value" id="gustVal">-- km/h</div>
+                            <div class="detail-desc">Ráfagas máximas de viento.</div>
+                        </div>
+
+                        <!-- Presión -->
+                        <div class="detail-card glass-panel">
+                            <div class="detail-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                                <span>Presión</span>
+                            </div>
+                            <div class="detail-value" id="pressureVal">-- hPa</div>
+                            <div class="detail-desc">Presión a nivel del suelo.</div>
+                        </div>
+
+                        <!-- Visibilidad -->
+                        <div class="detail-card glass-panel">
+                            <div class="detail-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <span>Visibilidad</span>
+                            </div>
+                            <div class="detail-value" id="visibilityVal">-- km</div>
+                            <div class="detail-desc">Claridad de la atmósfera.</div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- HOURLY FORECAST -->
+                <section class="hourly-forecast glass-panel">
+                    <h3 class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px; color: var(--accent); margin-right: 8px;">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        Pronóstico por Horas
+                    </h3>
+                    <div class="hourly-container" id="hourlyContainer">
+                        <!-- Las horas dinámicas se insertarán aquí por JS -->
+                    </div>
+                </section>
+
+                <!-- DAILY FORECAST -->
+                <section class="daily-forecast">
+                    <h3 class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px; color: var(--accent); margin-right: 8px;">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        Pronóstico de 3 Días
+                    </h3>
+                    <div class="daily-container" id="dailyContainer">
+                        <!-- Los días dinámicos se insertarán aquí por JS -->
+                    </div>
+                </section>
+
+                <!-- MIDDLE SECTION: Recomendaciones Inteligentes -->
+                <section class="recommendations-card glass-panel">
+                    <h3 class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px; color: var(--accent); margin-right: 8px;">
+                            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
+                            <path d="M12 16v-4M12 8h.01"></path>
+                        </svg>
+                        Recomendaciones y Consejos del Clima
+                    </h3>
+                    <div class="recommendations-grid" id="recommendationsGrid">
+                        <!-- Las recomendaciones dinámicas se insertarán aquí por JS -->
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>&copy; 2026 TodoClima. Datos suministrados por <a href="https://www.weatherapi.com/" target="_blank" rel="noopener">WeatherAPI</a>.</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
